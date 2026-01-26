@@ -52,47 +52,9 @@ RUN cd ${LIB} && \
     make -j"$(nproc)" && make install
 
 
-# XIOS3
-# -----
-RUN svn co --non-interactive --trust-server-cert-failures=unknown-ca,cn-mismatch,expired,not-yet-valid,other \
-    --config-option servers:global:http-max-connections=1 \
-    --config-option servers:global:http-timeout=120 \
-    https://forge.ipsl.jussieu.fr/ioserver/svn/XIOS3/trunk ${LIB}/XIOS3
-
-RUN rm $LIB/XIOS3/arch/arch-GCC_LINUX.env && \
-    echo "export INC_DIR=/usr/lib/$ARCH/include" >> $LIB/XIOS3/arch/arch-GCC_LINUX.env && \
-    echo "export LIB_DIR=/usr/lib/$ARCH/lib" >> $LIB/XIOS3/arch/arch-GCC_LINUX.env && \
-    echo "export ZLIB_DIR=/usr/lib/" >> $LIB/XIOS3/arch/arch-GCC_LINUX.env && \
-    echo "export OPENMPI_INC_DIR=/usr/lib/$ARCH/openmpi/include" >> $LIB/XIOS3/arch/arch-GCC_LINUX.env && \
-    echo "export OPENMPI_LIB_DIR=/usr/lib/$ARCH/openmpi/lib" >> $LIB/XIOS3/arch/arch-GCC_LINUX.env
-
-RUN rm $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'NETCDF_INCDIR="-I $INC_DIR"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'NETCDF_LIBDIR="-L $LIB_DIR"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'NETCDF_LIB="-lnetcdff -lnetcdf"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'MPI_INCDIR="-I $OPENMPI_INC_DIR"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'MPI_LIBDIR="-L $OPENMPI_LIB_DIR"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'MPI_LIB="-lmpi"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'HDF5_INCDIR="-I $INC_DIR"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'HDF5_LIBDIR="-Wl,-rpath,$LIB_DIR -L$LIB_DIR -L $ZLIB_DIR"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'HDF5_LIB="-lhdf5_hl -lhdf5 -lz"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'BOOST_INCDIR="-I $BOOST_INC_DIR"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'BOOST_LIBDIR="-L $BOOST_LIB_DIR"' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path && \
-    echo 'BOOST_LIB=""' >> $LIB/XIOS3/arch/arch-GCC_LINUX.path
-
-RUN sed -i 's/%BASE_FFLAGS[[:space:]]\+-D__NONE__/%BASE_FFLAGS    -D__NONE__ -ffree-line-length-none/' $LIB/XIOS3/arch/arch-GCC_LINUX.fcm
-
-RUN cd $LIB/XIOS3 && \
-    ./make_xios --full --dynamic --prod --arch GCC_LINUX --job 3 || echo 'DONE'
-
-RUN cd $LIB/XIOS3/bin && \
-mpif90 -o xios_server.exe /$LIB/XIOS3/obj/server_main.o  -L/$LIB/XIOS3/lib -I__fcm__xios_server -lxios -Wl,-rpath,/$LIB/XIOS3/lib -L /usr/lib/$ARCH/lib -Wl,-rpath,/usr/lib/$ARCH/lib -L/usr/lib/$ARCH/lib -L /usr/lib/ -L /usr/lib/$ARCH/openmpi/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lmpi -lstdc++ && \
-mpif90 -o generic_testcase.exe /$LIB/XIOS3/obj/generic_testcase.o -L/$LIB/XIOS3/lib -I__fcm__generic_testcase -lxios -Wl,-rpath,/$LIB/XIOS3/lib -L /usr/lib/$ARCH/lib -Wl,-rpath,/usr/lib/$ARCH/lib -L/usr/lib/$ARCH/lib -L /usr/lib/ -L /usr/lib/$ARCH/openmpi/lib -lnetcdff -lnetcdf -lhdf5_hl -lhdf5 -lz -lmpi -lstdc++
-
-
 # Python packages
 # ---------------
-RUN pip install matplotlib numpy mpi4py Cython flax optax tqdm jax jaxlib notebook jupyterlab ipykernel ipywidgets
+RUN pip install matplotlib numpy mpi4py Cython xarray cmocean notebook jupyterlab ipykernel ipywidgets scipy==1.12.0 tqdm==4.66.1 gsw==3.6.19
 
 
 # Eophis
@@ -113,37 +75,50 @@ RUN cd ${LIB} && \
 ENV HOME=/home/jovyan
 
 
-# julia
-# -----
-RUN cd ${LIB} && \
-    wget https://julialang-s3.julialang.org/bin/linux/x64/1.11/julia-1.11.1-linux-x86_64.tar.gz && \
-    tar -xzf julia-1.11.1-linux-x86_64.tar.gz -C /opt/ && \
-    ln -s /opt/julia-1.11.1/bin/julia /usr/local/bin/julia && \
-    rm julia-1.11.1-linux-x86_64.tar.gz
 
-ENV JULIA_DEPOT_PATH=/usr/local/lib/julia
-RUN julia -e 'using Pkg; Pkg.add.(["IJulia", "OrdinaryDiffEq", "Optimization", "OptimizationOptimJL", "Plots", "Statistics"])'
-
-
-# XIOS2
-# -----
+# XIOS2 without OASIS
+# -----------------------------
 RUN svn co --non-interactive --trust-server-cert-failures=unknown-ca,cn-mismatch,expired,not-yet-valid,other \
     --config-option servers:global:http-max-connections=1 \
     --config-option servers:global:http-timeout=120 \
-    https://forge.ipsl.jussieu.fr/ioserver/svn/XIOS2/trunk ${LIB}/XIOS2
+    https://forge.ipsl.jussieu.fr/ioserver/svn/XIOS2/trunk ${LIB}/XIOS
 
-RUN cp $LIB/XIOS3/arch/arch-GCC_LINUX.* $LIB/XIOS2/arch/
+RUN rm $LIB/XIOS/arch/arch-GCC_LINUX.env && \
+    echo "export INC_DIR=/usr/lib/$ARCH/include" >> $LIB/XIOS/arch/arch-GCC_LINUX.env && \
+    echo "export LIB_DIR=/usr/lib/$ARCH/lib" >> $LIB/XIOS/arch/arch-GCC_LINUX.env && \
+    echo "export ZLIB_DIR=/usr/lib/" >> $LIB/XIOS/arch/arch-GCC_LINUX.env && \
+    echo "export OPENMPI_INC_DIR=/usr/lib/$ARCH/openmpi/include" >> $LIB/XIOS/arch/arch-GCC_LINUX.env && \
+    echo "export OPENMPI_LIB_DIR=/usr/lib/$ARCH/openmpi/lib" >> $LIB/XIOS/arch/arch-GCC_LINUX.env
 
-RUN sed -i 's/%CCOMPILER[[:space:]]\+mpicc/%CCOMPILER    mpicc -fPIC/' $LIB/XIOS2/arch/arch-GCC_LINUX.fcm
-RUN sed -i 's/%FCOMPILER[[:space:]]\+mpif90/%FCOMPILER     mpif90 -fPIC/' $LIB/XIOS2/arch/arch-GCC_LINUX.fcm
+RUN rm $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'NETCDF_INCDIR="-I $INC_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'NETCDF_LIBDIR="-L $LIB_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'NETCDF_LIB="-lnetcdff -lnetcdf"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'MPI_INCDIR="-I $OPENMPI_INC_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'MPI_LIBDIR="-L $OPENMPI_LIB_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'MPI_LIB="-lmpi"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'HDF5_INCDIR="-I $INC_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'HDF5_LIBDIR="-Wl,-rpath,$LIB_DIR -L$LIB_DIR -L $ZLIB_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'HDF5_LIB="-lhdf5_hl -lhdf5 -lz"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'BOOST_INCDIR="-I $BOOST_INC_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'BOOST_LIBDIR="-L $BOOST_LIB_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'BOOST_LIB=""' >> $LIB/XIOS/arch/arch-GCC_LINUX.path
 
-RUN cd $LIB/XIOS2 && \
+RUN sed -i 's/%BASE_FFLAGS[[:space:]]\+-D__NONE__/%BASE_FFLAGS    -D__NONE__ -ffree-line-length-none/' $LIB/XIOS/arch/arch-GCC_LINUX.fcm
+
+RUN sed -i 's/%CCOMPILER[[:space:]]\+mpicc/%CCOMPILER    mpicc -fPIC/' $LIB/XIOS/arch/arch-GCC_LINUX.fcm
+RUN sed -i 's/%FCOMPILER[[:space:]]\+mpif90/%FCOMPILER     mpif90 -fPIC/' $LIB/XIOS/arch/arch-GCC_LINUX.fcm
+
+RUN cd $LIB/XIOS && \
     ./make_xios --full --prod --arch GCC_LINUX --job 3 || echo 'DONE'
 
 
-# Modifs pour Anatole
-# -------------------
-RUN sed -i '/try:/,/print(f"Library {lib_path} successfully loaded.")/c\try:\n    CDLL("/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0", mode=os.RTLD_GLOBAL)\n    CDLL("/usr/lib/x86_64-linux-gnu/libnetcdf.so", mode=os.RTLD_GLOBAL)\n    CDLL("/usr/lib/x86_64-linux-gnu/libstdc++.so.6", mode=os.RTLD_GLOBAL)\n\n    lib = CDLL(lib_path)\n    # print(f"Library {lib_path} successfully loaded.")' /usr/local/lib/XIOS3/src/interface/python/xios/config.py
+# XIOS2 with OASIS
+# -----------------------
+RUN  cp -r $LIB/XIOS $HOME/XIOS_OASIS
+
+RUN cd $LIB/XIOS_OASIS && /
+    ./make_xios --full --prod --arch GCC_LINUX --use_oasis oasis3_mct
 
 
 # clean up
@@ -152,5 +127,5 @@ RUN rm -rf ${LIB}/hdf5* ${LIB}/netcdf*
 
 # permissions
 # -----------
-ENV LD_LIBRARY_PATH=/usr/local/lib/oasis3-mct/BLD/lib:/usr/local/lib/XIOS3/lib
+ENV LD_LIBRARY_PATH=/usr/local/lib/oasis3-mct/BLD/lib:/usr/local/lib/XIOS/lib:/usr/local/lib/XIOS_OASIS/lib
 RUN cd $LIB && chown -R 1000:100 .
