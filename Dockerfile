@@ -115,7 +115,7 @@ RUN cd $LIB/XIOS && \
 
 # XIOS2 with OASIS
 # -----------------------
-RUN  cp -r $LIB/XIOS $HOME/XIOS_OASIS
+RUN  cp -r $LIB/XIOS $LIB/XIOS_OASIS
 
 RUN cd $LIB/XIOS_OASIS && \
     ./make_xios --full --prod --arch GCC_LINUX --use_oasis oasis3_mct
