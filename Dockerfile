@@ -130,7 +130,7 @@ RUN rm -rf ${LIB}/hdf5* ${LIB}/netcdf*
 
 # Extra python packages
 # ---------------------
-RUN pip install torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install torch==2.2.0
 
 # permissions
 # -----------
