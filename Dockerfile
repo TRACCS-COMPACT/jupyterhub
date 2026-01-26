@@ -54,10 +54,7 @@ RUN cd ${LIB} && \
 
 # Python packages
 # ---------------
-RUN pip install matplotlib numpy==1.24.4 xarray cmocean einops mpi4py==3.1.5 && \
-    pip install scipy==1.12.0 tqdm==4.66.1 && \
-    pip install torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu && \
-    pip install Cython notebook jupyterlab ipykernel ipywidgets
+RUN pip install jupyterlab ipykernel ipywidgets matplotlib numpy==1.24.4 xarray cmocean einops mpi4py==3.1.5 scipy==1.12.0 tqdm==4.66.1 torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu
 
 
 # Eophis
