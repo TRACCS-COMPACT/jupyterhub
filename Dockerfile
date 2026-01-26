@@ -102,7 +102,11 @@ RUN rm $LIB/XIOS/arch/arch-GCC_LINUX.path && \
     echo 'HDF5_LIB="-lhdf5_hl -lhdf5 -lz"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
     echo 'BOOST_INCDIR="-I $BOOST_INC_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
     echo 'BOOST_LIBDIR="-L $BOOST_LIB_DIR"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
-    echo 'BOOST_LIB=""' >> $LIB/XIOS/arch/arch-GCC_LINUX.path
+    echo 'BOOST_LIB=""' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'OASIS_ROOT="$LIB/oasis3-mct"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'OASIS_INCDIR="-I${OASIS_ROOT}/BLD/build-shared/lib/psmile.MPI1"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \
+    echo 'OASIS_LIBDIR="-L${OASIS_ROOT}/BLD/lib"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path && \ 
+    echo 'OASIS_LIB="-lpsmile.MPI1 -lscrip -lmct -lmpeu -loasis.cbind"' >> $LIB/XIOS/arch/arch-GCC_LINUX.path
 
 RUN sed -i 's/%BASE_FFLAGS[[:space:]]\+-D__NONE__/%BASE_FFLAGS    -D__NONE__ -ffree-line-length-none/' $LIB/XIOS/arch/arch-GCC_LINUX.fcm
 
