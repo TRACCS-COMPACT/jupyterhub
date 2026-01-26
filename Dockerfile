@@ -58,8 +58,8 @@ RUN pip install matplotlib numpy mpi4py Cython xarray cmocean notebook jupyterla
 
 # Eophis
 # ------
-RUN git clone --branch v1.1.0 https://github.com/meom-group/eophis ${LIB}/eophis_v1.1.0 && \
-    cd ${LIB}/eophis_v1.1.0 && pip install .
+RUN git clone --branch v1.1.0 https://github.com/meom-group/eophis ${LIB}/eophis && \
+    cd ${LIB}/eophis && pip install .
 
 
 # OASIS
