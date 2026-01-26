@@ -54,7 +54,8 @@ RUN cd ${LIB} && \
 
 # Python packages
 # ---------------
-RUN pip install matplotlib numpy mpi4py Cython xarray cmocean notebook jupyterlab ipykernel ipywidgets torch
+RUN pip install matplotlib numpy mpi4py Cython xarray cmocean notebook jupyterlab ipykernel ipywidgets
+RUN pip install scipy tqdm torch --index-url https://download.pytorch.org/whl/cpu
 
 # Eophis
 # ------
