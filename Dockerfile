@@ -54,7 +54,7 @@ RUN cd ${LIB} && \
 
 # Python packages
 # ---------------
-RUN pip install matplotlib numpy mpi4py Cython xarray cmocean notebook jupyterlab ipykernel ipywidgets scipy==1.12.0 tqdm==4.66.1 gsw==3.6.19
+RUN pip install matplotlib numpy mpi4py Cython xarray cmocean notebook jupyterlab ipykernel ipywidgets
 
 
 # Eophis
