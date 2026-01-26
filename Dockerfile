@@ -54,8 +54,7 @@ RUN cd ${LIB} && \
 
 # Python packages
 # ---------------
-RUN pip install jupyterlab ipykernel ipywidgets matplotlib numpy==1.24.4 xarray cmocean einops mpi4py==3.1.5 scipy==1.12.0 tqdm==4.66.1 torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu
-
+RUN pip install matplotlib numpy mpi4py Cython xarray cmocean notebook jupyterlab ipykernel ipywidgets
 
 # Eophis
 # ------
@@ -127,6 +126,10 @@ RUN cd $LIB/XIOS_OASIS && \
 # clean up
 # --------
 RUN rm -rf ${LIB}/hdf5* ${LIB}/netcdf*
+
+# Extra python packages
+# ---------------------
+RUN pip install torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu
 
 # permissions
 # -----------
