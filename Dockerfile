@@ -128,11 +128,6 @@ RUN cd $LIB/XIOS_OASIS && \
 # --------
 RUN rm -rf ${LIB}/hdf5* ${LIB}/netcdf*
 
-# extra python packages
-RUN pip install matplotlib numpy==1.24.4 xarray cmocean einops mpi4py==3.1.5
-   pip install scipy==1.12.0 tqdm==4.66.1
-   pip install torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu
-
 # permissions
 # -----------
 ENV LD_LIBRARY_PATH=/usr/local/lib/oasis3-mct/BLD/lib:/usr/local/lib/XIOS/lib:/usr/local/lib/XIOS_OASIS/lib
