@@ -54,13 +54,16 @@ RUN cd ${LIB} && \
 
 # Python packages
 # ---------------
-RUN pip install matplotlib numpy mpi4py Cython xarray cmocean notebook jupyterlab ipykernel ipywidgets
+RUN pip install matplotlib numpy==1.24.4 xarray cmocean einops mpi4py==3.1.5 && \
+    pip install scipy==1.12.0 tqdm==4.66.1 && \
+    pip install torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu && \
+    pip install Cython notebook jupyterlab ipykernel ipywidgets
 
 
 # Eophis
 # ------
-RUN git clone --branch v1.0.1 https://github.com/meom-group/eophis ${LIB}/eophis && \
-    cd ${LIB}/eophis && pip install .
+RUN git clone --branch v1.1.0 https://github.com/meom-group/eophis ${LIB}/eophis_v1.1.0 && \
+    cd ${LIB}/eophis_v1.1.0 && pip install .
 
 
 # OASIS
@@ -73,7 +76,6 @@ RUN cd ${LIB} && \
     echo "include ${LIB}/eophis/.github/workflows/make.gnu" > make.inc && \
     make -f TopMakefileOasis3 pyoasis
 ENV HOME=/home/jovyan
-
 
 
 # XIOS2 without OASIS
@@ -128,6 +130,11 @@ RUN cd $LIB/XIOS_OASIS && \
 # clean up
 # --------
 RUN rm -rf ${LIB}/hdf5* ${LIB}/netcdf*
+
+# extra python packages
+RUN pip install matplotlib numpy==1.24.4 xarray cmocean einops mpi4py==3.1.5
+   pip install scipy==1.12.0 tqdm==4.66.1
+   pip install torch==2.2.0 --index-url https://download.pytorch.org/whl/cpu
 
 # permissions
 # -----------
