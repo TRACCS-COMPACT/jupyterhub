@@ -81,6 +81,7 @@ RUN svn co --non-interactive --trust-server-cert-failures=unknown-ca,cn-mismatch
     --config-option servers:global:http-timeout=120 \
     https://forge.ipsl.jussieu.fr/ioserver/svn/XIOS2/trunk ${LIB}/XIOS
 
+
 RUN rm $LIB/XIOS/arch/arch-GCC_LINUX.env && \
     echo "export INC_DIR=/usr/lib/$ARCH/include" >> $LIB/XIOS/arch/arch-GCC_LINUX.env && \
     echo "export LIB_DIR=/usr/lib/$ARCH/lib" >> $LIB/XIOS/arch/arch-GCC_LINUX.env && \
